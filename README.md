@@ -10,6 +10,8 @@ Unlike `localtime` and `mktime` these functions are fully thread-safe. They were
 15 (API level 35) so won't work in earlier Android versions. If you're using this crate in an
 Android app then ensure your `minSdk` is set to 35 or higher.
 
+It also provides access to arbitrary timezones from the system timezone database, by Olson ID.
+
 This is not an officially supported Google product. This project is not eligible for the
 [Google Open Source Software Vulnerability Rewards Program](https://bughunters.google.com/open-source-security).
 
