@@ -199,4 +199,14 @@ mod tests {
             FixedOffset::east_opt(3600).unwrap()
         );
     }
+
+    #[test]
+    fn local_same() {
+        let local = Local.with_ymd_and_hms(2026, 1, 1, 0, 0, 0).unwrap();
+        let local_from_tz = Tz::local()
+            .unwrap()
+            .with_ymd_and_hms(2026, 1, 1, 0, 0, 0)
+            .unwrap();
+        assert_eq!(local, local_from_tz);
+    }
 }
