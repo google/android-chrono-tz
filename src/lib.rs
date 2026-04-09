@@ -9,29 +9,15 @@
 //! Android 15 (API level 35) so won't work in earlier Android versions. If you're using this crate
 //! in an Android app then ensure your `minSdk` is set to 35 or higher.
 
+mod sys;
+
+use crate::sys::{localtime_rz, mktime_z, tzalloc, tzfree};
 use chrono::{
     DateTime, Datelike, FixedOffset, MappedLocalTime, NaiveDate, NaiveDateTime, NaiveTime,
     TimeZone, Timelike, Utc,
 };
-use libc::{c_char, time_t, tm};
+use libc::time_t;
 use std::{io, mem, ptr::null};
-
-/// Opaque type returned by `tzalloc`.
-enum Timezone {}
-
-/// Opaque pointer type returned by `tzalloc`.
-#[allow(non_camel_case_types)]
-type timezone_t = *mut Timezone;
-
-// Timezone access functions added in API level 35. These are prefereable to `localtime_r` /
-// `mktime` if they are available, as they don't access environment variables and so avoid any
-// potential thread-safety issues with them.
-unsafe extern "C" {
-    unsafe fn localtime_rz(tz: timezone_t, t: *const time_t, tm: *mut tm) -> *mut tm;
-    unsafe fn mktime_z(tz: timezone_t, tm: *mut tm) -> time_t;
-    unsafe fn tzalloc(id: *const c_char) -> timezone_t;
-    unsafe fn tzfree(tz: timezone_t);
-}
 
 /// The local system timezone as seen in Settings, from the `persist.sys.timezone` property.
 ///
