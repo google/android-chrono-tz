@@ -8,6 +8,7 @@ use crate::inner::TzInner;
 use chrono::{
     DateTime, FixedOffset, MappedLocalTime, NaiveDate, NaiveDateTime, NaiveTime, TimeZone, Utc,
 };
+use libc::time_t;
 
 /// The local system timezone as seen in Settings, from the `persist.sys.timezone` property.
 ///
@@ -34,7 +35,10 @@ impl TimeZone for Local {
     }
 
     fn offset_from_local_datetime(&self, local: &NaiveDateTime) -> MappedLocalTime<Self::Offset> {
-        TzInner::local().unwrap().offset_from_local_datetime(local)
+        TzInner::local()
+            .unwrap()
+            .timestamp_from_local_datetime(local)
+            .map(|time| offset_from_timestamp(local, time))
     }
 
     fn offset_from_utc_date(&self, utc: &NaiveDate) -> Self::Offset {
@@ -42,6 +46,16 @@ impl TimeZone for Local {
     }
 
     fn offset_from_utc_datetime(&self, utc: &NaiveDateTime) -> Self::Offset {
-        TzInner::local().unwrap().offset_from_utc_datetime(utc)
+        let time = utc.and_utc().timestamp() as time_t;
+        TzInner::local().unwrap().offset_at_utc_timestamp(time)
     }
+}
+
+fn offset_from_timestamp(local: &NaiveDateTime, utc_timestamp: time_t) -> FixedOffset {
+    FixedOffset::east_opt(
+        (local.and_utc().timestamp() - utc_timestamp)
+            .try_into()
+            .expect("Invalid UTC offset"),
+    )
+    .expect("Invalid UTC offset")
 }

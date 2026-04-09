@@ -45,8 +45,9 @@ impl TzInner {
         }
     }
 
-    pub fn offset_from_utc_datetime(&self, utc: &NaiveDateTime) -> FixedOffset {
-        let time = utc.and_utc().timestamp() as time_t;
+    /// Returns the offset from UTC which this timezone applies at the given UTC time in seconds
+    /// since the Unix epoch.
+    pub fn offset_at_utc_timestamp(&self, time: time_t) -> FixedOffset {
         let mut result = libc::tm {
             tm_sec: 0,
             tm_min: 0,
@@ -78,10 +79,9 @@ impl TzInner {
         .expect("localtime_r returned invalid UTC offset")
     }
 
-    pub fn offset_from_local_datetime(
-        &self,
-        local: &NaiveDateTime,
-    ) -> MappedLocalTime<FixedOffset> {
+    /// Returns the UTC time in seconds since the Unix epoch corresponding to the given local time
+    /// in this timezone.
+    pub fn timestamp_from_local_datetime(&self, local: &NaiveDateTime) -> MappedLocalTime<time_t> {
         // Calling mktime with different isdst values allows us to detect the ambiguous case where DST
         // ends.
         let (utc_timestamp, _isdst) = self.mktime_with_dst(local, DST_UNKNOWN);
@@ -90,12 +90,9 @@ impl TzInner {
         if utc_timestamp == -1 {
             MappedLocalTime::None
         } else if isdst0 == isdst1 {
-            MappedLocalTime::Single(offset_from_timestamp(local, utc_timestamp))
+            MappedLocalTime::Single(utc_timestamp)
         } else {
-            MappedLocalTime::Ambiguous(
-                offset_from_timestamp(local, utc_timestamp_without_dst),
-                offset_from_timestamp(local, utc_timestamp_with_dst),
-            )
+            MappedLocalTime::Ambiguous(utc_timestamp_without_dst, utc_timestamp_with_dst)
         }
     }
 
@@ -132,13 +129,4 @@ impl Drop for TzInner {
         // used anymore as this `Tz` is being dropped.
         unsafe { tzfree(self.timezone) }
     }
-}
-
-fn offset_from_timestamp(local: &NaiveDateTime, utc_timestamp: time_t) -> FixedOffset {
-    FixedOffset::east_opt(
-        (local.and_utc().timestamp() - utc_timestamp)
-            .try_into()
-            .expect("Invalid UTC offset"),
-    )
-    .expect("Invalid UTC offset")
 }
