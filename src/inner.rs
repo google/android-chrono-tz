@@ -3,7 +3,7 @@
 // See LICENSE-APACHE and LICENSE-MIT for details.
 
 use crate::{
-    Error,
+    TzError,
     sys::{
         DST_IN_EFFECT, DST_NOT_IN_EFFECT, DST_UNKNOWN, localtime_rz, mktime_z, timezone_t, tzalloc,
         tzfree,
@@ -20,12 +20,12 @@ pub struct TzInner {
 
 impl TzInner {
     /// Returns a new `TzInner` for the timezone with the given Olson ID.
-    pub fn new(olson_id: &str) -> Result<Self, Error> {
+    pub fn new(olson_id: &str) -> Result<Self, TzError> {
         let id = CString::new(olson_id)?;
         // SAFETY: The id is a valid C string because it comes from a CString.
         let timezone = unsafe { tzalloc(id.as_ptr()) };
         if timezone.is_null() {
-            Err(Error::Io(io::Error::last_os_error()))
+            Err(TzError::Io(io::Error::last_os_error()))
         } else {
             Ok(Self { timezone })
         }
@@ -35,11 +35,11 @@ impl TzInner {
     /// `persist.sys.timezone` property.
     ///
     /// Note that this ignores the `TZ` environment variable.
-    pub fn local() -> Result<Self, Error> {
+    pub fn local() -> Result<Self, TzError> {
         // SAFETY: tzalloc accepts a null pointer to use the current system timezone.
         let timezone = unsafe { tzalloc(null()) };
         if timezone.is_null() {
-            Err(Error::Io(io::Error::last_os_error()))
+            Err(TzError::Io(io::Error::last_os_error()))
         } else {
             Ok(Self { timezone })
         }

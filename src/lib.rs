@@ -17,10 +17,11 @@ pub use crate::local::Local;
 use std::{ffi::NulError, io};
 use thiserror::Error;
 
+/// An error getting a timezone from the system database.
 #[derive(Debug, Error)]
-pub enum Error {
+pub enum TzError {
     #[error("Invalid string for timezone ID: {0}")]
     InvalidId(#[from] NulError),
-    #[error("{0}")]
+    #[error("Error allocating timezone: {0}")]
     Io(#[from] io::Error),
 }
