@@ -11,7 +11,11 @@ use crate::{
 };
 use chrono::{Datelike, FixedOffset, MappedLocalTime, NaiveDateTime, Timelike};
 use libc::time_t;
-use std::{ffi::CString, io, ptr::null};
+use std::{
+    ffi::{CStr, CString},
+    io,
+    ptr::null,
+};
 
 #[derive(Debug)]
 pub struct TzInner {
@@ -45,31 +49,17 @@ impl TzInner {
         }
     }
 
+    /// Returns the name of the timezone at the given UTC time in seconds since the Unix epoch.
+    pub fn name_at_utc_timestamp(&self, time: time_t) -> &str {
+        let result = self.localtime_rz(time).expect("localtime_rz failed");
+        let tm_zone = unsafe { CStr::from_ptr(result.tm_zone) };
+        tm_zone.to_str().unwrap()
+    }
+
     /// Returns the offset from UTC which this timezone applies at the given UTC time in seconds
     /// since the Unix epoch.
     pub fn offset_at_utc_timestamp(&self, time: time_t) -> FixedOffset {
-        let mut result = libc::tm {
-            tm_sec: 0,
-            tm_min: 0,
-            tm_hour: 0,
-            tm_mday: 0,
-            tm_mon: 0,
-            tm_year: 0,
-            tm_wday: 0,
-            tm_yday: 0,
-            tm_isdst: 0,
-            tm_gmtoff: 0,
-            tm_zone: null(),
-        };
-
-        // SAFETY: `timezone` was returned by `tzalloc`, and the other pointers are valid for the
-        // duration of the call because they come from references.
-        unsafe {
-            if localtime_rz(self.timezone, &time, &mut result).is_null() {
-                panic!("localtime_rz failed: {}", io::Error::last_os_error());
-            }
-        }
-
+        let result = self.localtime_rz(time).expect("localtime_rz failed");
         FixedOffset::east_opt(
             result
                 .tm_gmtoff
@@ -93,6 +83,32 @@ impl TzInner {
             MappedLocalTime::Single(utc_timestamp)
         } else {
             MappedLocalTime::Ambiguous(utc_timestamp_without_dst, utc_timestamp_with_dst)
+        }
+    }
+
+    /// Calls `localtime_rz` for this timezone with an empty `tm` struct, and returns the resulting
+    /// `tm` struct.
+    fn localtime_rz(&self, time: time_t) -> Result<libc::tm, io::Error> {
+        let mut result = libc::tm {
+            tm_sec: 0,
+            tm_min: 0,
+            tm_hour: 0,
+            tm_mday: 0,
+            tm_mon: 0,
+            tm_year: 0,
+            tm_wday: 0,
+            tm_yday: 0,
+            tm_isdst: 0,
+            tm_gmtoff: 0,
+            tm_zone: null(),
+        };
+
+        // SAFETY: `timezone` was returned by `tzalloc`, and the other pointers are valid for the
+        // duration of the call because they come from references.
+        if unsafe { localtime_rz(self.timezone, &time, &mut result) }.is_null() {
+            Err(io::Error::last_os_error())
+        } else {
+            Ok(result)
         }
     }
 

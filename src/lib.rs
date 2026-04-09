@@ -17,7 +17,12 @@ use crate::inner::TzInner;
 pub use crate::local::Local;
 use chrono::{FixedOffset, MappedLocalTime, NaiveDate, NaiveDateTime, NaiveTime, Offset, TimeZone};
 use libc::time_t;
-use std::{ffi::NulError, fmt::Debug, io, sync::Arc};
+use std::{
+    ffi::NulError,
+    fmt::{self, Debug, Display, Formatter},
+    io,
+    sync::Arc,
+};
 use thiserror::Error;
 
 /// An error getting a timezone from the system database.
@@ -35,6 +40,20 @@ pub struct TzOffset {
     timezone: Arc<TzInner>,
     time: time_t,
 }
+
+impl TzOffset {
+    /// Returns the name of the timezone offset.
+    pub fn name(&self) -> &str {
+        self.timezone.name_at_utc_timestamp(self.time)
+    }
+}
+
+impl Display for TzOffset {
+    fn fmt(&self, f: &mut Formatter) -> fmt::Result {
+        f.write_str(self.name())
+    }
+}
+
 impl Offset for TzOffset {
     fn fix(&self) -> FixedOffset {
         self.timezone.offset_at_utc_timestamp(self.time)
