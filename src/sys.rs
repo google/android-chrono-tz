@@ -4,7 +4,7 @@
 
 //! Declarations for functions from Bionic.
 
-use libc::{c_char, time_t, tm};
+use libc::{c_char, c_int, time_t, tm};
 
 /// Opaque type returned by `tzalloc`.
 pub enum Timezone {}
@@ -22,3 +22,7 @@ unsafe extern "C" {
     pub unsafe fn tzalloc(id: *const c_char) -> timezone_t;
     pub unsafe fn tzfree(tz: timezone_t);
 }
+
+pub const DST_IN_EFFECT: c_int = 1;
+pub const DST_NOT_IN_EFFECT: c_int = 0;
+pub const DST_UNKNOWN: c_int = -1;

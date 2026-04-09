@@ -9,3 +9,4 @@ authors = ["Andrew Walbran <qwandor@google.com>"]
 [dependencies]
 chrono = { version = "0.4.44", default-features = false, features = ["now"] }
 libc = "0.2.184"
+thiserror = "2.0.18"
