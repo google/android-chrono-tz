@@ -26,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Install Android NDK
-        run: sudo apt-get install google-android-ndk-r28c-installer
+        run: sudo apt-get install google-android-ndk-r26c-installer
       - name: Install toolchain
         uses: actions-rs/toolchain@v1
         with:
