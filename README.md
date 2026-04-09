@@ -13,6 +13,22 @@ Android app then ensure your `minSdk` is set to 35 or higher.
 This is not an officially supported Google product. This project is not eligible for the
 [Google Open Source Software Vulnerability Rewards Program](https://bughunters.google.com/open-source-security).
 
+## Development
+
+Install the Android NDK and `cargo-ndk`, e.g.:
+
+```sh
+$ sudo apt install google-android-ndk-r28c-installer
+$ cargo install cargo-ndk
+$ rustup target add aarch64-linux-android
+```
+
+To run tests on a connected Android device:
+
+```sh
+$ CARGO_NDK_PLATFORM=35 ANDROID_NDK_HOME=/usr/lib/android-ndk cargo ndk test --target aarch64-linux-android
+```
+
 ## License
 
 Licensed under either of

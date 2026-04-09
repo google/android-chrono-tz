@@ -118,3 +118,85 @@ impl TimeZone for Tz {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn london_names() {
+        let london = Tz::new("Europe/London").unwrap();
+
+        let winter = london.with_ymd_and_hms(2026, 3, 1, 0, 0, 0).unwrap();
+        assert_eq!(winter.offset().name(), "GMT");
+
+        let summer = london.with_ymd_and_hms(2026, 4, 1, 0, 0, 0).unwrap();
+        assert_eq!(summer.offset().name(), "BST");
+    }
+
+    #[test]
+    fn london_offsets() {
+        let london = Tz::new("Europe/London").unwrap();
+
+        let winter = london.with_ymd_and_hms(2026, 3, 1, 0, 0, 0).unwrap();
+        assert_eq!(winter.offset().fix(), FixedOffset::east_opt(0).unwrap());
+
+        let summer = london.with_ymd_and_hms(2026, 4, 1, 0, 0, 0).unwrap();
+        assert_eq!(summer.offset().fix(), FixedOffset::east_opt(3600).unwrap());
+    }
+
+    #[test]
+    fn dst_boundaries() {
+        let london = Tz::new("Europe/London").unwrap();
+
+        // Start of BST.
+        let start_local = NaiveDate::from_ymd_opt(2026, 3, 29)
+            .unwrap()
+            .and_hms_opt(1, 30, 0)
+            .unwrap();
+        assert_eq!(
+            london
+                .offset_from_local_datetime(&start_local)
+                .map(|offset| offset.fix()),
+            MappedLocalTime::None
+        );
+
+        // End of BST.
+        let end_local = NaiveDate::from_ymd_opt(2026, 10, 25)
+            .unwrap()
+            .and_hms_opt(1, 30, 0)
+            .unwrap();
+        assert_eq!(
+            london
+                .offset_from_local_datetime(&end_local)
+                .map(|offset| offset.fix()),
+            MappedLocalTime::Ambiguous(
+                FixedOffset::east_opt(0).unwrap(),
+                FixedOffset::east_opt(3600).unwrap()
+            )
+        );
+    }
+
+    #[test]
+    fn offsets_from_utc() {
+        let london = Tz::new("Europe/London").unwrap();
+
+        let winter = NaiveDate::from_ymd_opt(2026, 3, 1)
+            .unwrap()
+            .and_hms_opt(0, 0, 0)
+            .unwrap();
+        assert_eq!(
+            london.offset_from_utc_datetime(&winter).fix(),
+            FixedOffset::east_opt(0).unwrap()
+        );
+
+        let summer = NaiveDate::from_ymd_opt(2026, 4, 1)
+            .unwrap()
+            .and_hms_opt(0, 0, 0)
+            .unwrap();
+        assert_eq!(
+            london.offset_from_utc_datetime(&summer).fix(),
+            FixedOffset::east_opt(3600).unwrap()
+        );
+    }
+}
