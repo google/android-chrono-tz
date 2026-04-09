@@ -1,0 +1,9 @@
+[package]
+name = "android-chrono-localtime"
+version = "0.1.0"
+edition = "2024"
+authors = ["Andrew Walbran <qwandor@google.com>"]
+
+[dependencies]
+chrono = { version = "0.4.44", default-features = false, features = ["now"] }
+libc = "0.2.184"
