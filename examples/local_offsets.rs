@@ -1,11 +1,11 @@
-// Copyright 2026 The android-chrono-localtime Authors.
+// Copyright 2026 The android-chrono-tz Authors.
 // This project is dual-licensed under Apache 2.0 and MIT terms.
 // See LICENSE-APACHE and LICENSE-MIT for details.
 
 //! Example to print offsets of the local timezone from UTC at various times, from both UTC and the
 //! local timezone.
 
-use android_chrono_localtime::Local;
+use android_chrono_tz::Local;
 use chrono::{NaiveDate, TimeZone, Utc};
 
 fn main() {

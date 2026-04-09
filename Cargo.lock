@@ -3,7 +3,7 @@
 version = 4
 
 [[package]]
-name = "android-chrono-localtime"
+name = "android-chrono-tz"
 version = "0.1.0"
 dependencies = [
  "chrono",

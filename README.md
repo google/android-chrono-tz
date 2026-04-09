@@ -1,7 +1,7 @@
-# android-chrono-localtime
+# android-chrono-tz
 
-[![crates.io page](https://img.shields.io/crates/v/android-chrono-localtime.svg)](https://crates.io/crates/android-chrono-localtime)
-[![docs.rs page](https://docs.rs/android-chrono-localtime/badge.svg)](https://docs.rs/android-chrono-localtime)
+[![crates.io page](https://img.shields.io/crates/v/android-chrono-tz.svg)](https://crates.io/crates/android-chrono-tz)
+[![docs.rs page](https://docs.rs/android-chrono-tz/badge.svg)](https://docs.rs/android-chrono-tz)
 
 This crates provides a chrono `TimeZone` implementation to correctly fetch the local timezone on
 Android, using the `localtime_rz` and `mktime_z` functions from Bionic.
