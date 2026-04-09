@@ -4,6 +4,12 @@
 
 //! Example to print offsets of the local timezone from UTC at various times, from both UTC and the
 //! local timezone.
+//!
+//! To run on an attached Android device:
+//!
+//! ```sh
+//! CARGO_NDK_PLATFORM=35 ANDROID_NDK_HOME=/usr/lib/android-ndk cargo ndk run --target aarch64-linux-android --example local_offsets
+//! ```
 
 use android_chrono_tz::Local;
 use chrono::{NaiveDate, TimeZone, Utc};
