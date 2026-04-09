@@ -146,3 +146,10 @@ impl Drop for TzInner {
         unsafe { tzfree(self.timezone) }
     }
 }
+
+// SAFETY: `timezone_t` can be passed between threads.
+unsafe impl Send for TzInner {}
+
+// SAFETY: `TzInner` doesn't expose any methods to mutate the timezone, so it is safe to use from
+// multiple threads simultaneously.
+unsafe impl Sync for TzInner {}
