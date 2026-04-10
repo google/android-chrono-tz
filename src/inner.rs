@@ -52,6 +52,7 @@ impl TzInner {
     /// Returns the name of the timezone at the given UTC time in seconds since the Unix epoch.
     pub fn name_at_utc_timestamp(&self, time: time_t) -> &str {
         let result = self.localtime_rz(time).expect("localtime_rz failed");
+        // SAFETY: `tm_zone` should have been set to a valid C string pointer by `localtime_rz`.
         let tm_zone = unsafe { CStr::from_ptr(result.tm_zone) };
         tm_zone.to_str().unwrap()
     }
