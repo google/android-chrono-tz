@@ -23,11 +23,8 @@ jobs:
           - x86_64-linux-android
     env:
       CARGO_NDK_PLATFORM: 35
-      ANDROID_NDK_HOME: /usr/lib/android-ndk
     steps:
       - uses: actions/checkout@v6
-      - name: Install Android NDK
-        run: sudo apt-get install google-android-ndk-r26c-installer
       - name: Install toolchain
         uses: actions-rs/toolchain@v1
         with:
