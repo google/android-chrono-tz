@@ -11,5 +11,5 @@ categories = ["date-and-time"]
 
 [dependencies]
 chrono = { version = "0.4.44", default-features = false, features = ["now"] }
-libc = "0.2.184"
+libc = "0.2.185"
 thiserror = "2.0.18"
