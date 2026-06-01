@@ -12,6 +12,10 @@ use std::sync::Arc;
 /// The local system timezone as seen in Settings, from the `persist.sys.timezone` property.
 ///
 /// Note that this ignores the `TZ` environment variable.
+///
+/// `Local` may panic if used early during the boot process when standard system timezone files are
+/// not available. If you wish to handle these errors gracefully rather than panicking then you
+/// should use `Tz::local()` instead.
 #[derive(Copy, Clone, Debug)]
 pub struct Local;
 
